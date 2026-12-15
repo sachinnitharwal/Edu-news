@@ -623,6 +623,9 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
     if (record.created_at && !Number.isNaN(new Date(record.created_at).getTime())) {
       structuredData.datePublished = new Date(record.created_at).toISOString();
     }
+    if (record.updated_at && !Number.isNaN(new Date(record.updated_at).getTime())) {
+      structuredData.dateModified = new Date(record.updated_at).toISOString();
+    }
     const schema = document.createElement("script");
     schema.type = "application/ld+json";
     schema.textContent = JSON.stringify(structuredData);

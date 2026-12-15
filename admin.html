@@ -33,12 +33,36 @@
   .manage-list { list-style: none; padding: 0; margin: 0; }
   .manage-list li { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px dashed var(--border); gap: 20px; }
   .manage-list li:last-child { border-bottom: none; padding-bottom: 0; }
-  .post-info { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .post-info { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
   .post-title { font-weight: 700; font-size: 16px; color: var(--navy); line-height: 1.4; }
   .post-meta { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--bg); width: fit-content; padding: 4px 10px; border-radius: 6px; }
   .del-btn { background: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.3s ease; font-family: inherit; }
   .del-btn:hover { background: #E11D48; color: #fff; box-shadow: 0 4px 10px rgba(225, 29, 72, 0.2); transform: translateY(-2px); }
-  @media(max-width: 768px) { .admin-container { padding: 30px 20px; margin: 30px 15px; border-radius: 20px; } .manage-list li { flex-direction: column; align-items: flex-start; } .del-btn { width: 100%; text-align: center; } }
+
+  /* ✏️ EDIT FEATURE STYLES */
+  .post-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+  .edit-btn { background: #EFF6FF; color: var(--blue); border: 1px solid #BFDBFE; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 14px; transition: all 0.3s ease; font-family: inherit; }
+  .edit-btn:hover { background: var(--blue); color: #fff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); transform: translateY(-2px); }
+  .edit-btn:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
+  .view-btn { background: #F1F5F9; color: var(--navy); border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; transition: all 0.3s ease; font-family: inherit; display: inline-block; }
+  .view-btn:hover { background: var(--navy); color: #fff; transform: translateY(-2px); }
+  .manage-list li.is-editing { padding-bottom: 20px; background: #FFFBEB; box-shadow: -6px 0 0 0 #FFFBEB, 6px 0 0 0 #FFFBEB; border-radius: 8px; }
+  .edit-banner { display: none; align-items: center; gap: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; padding: 14px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; margin-bottom: 25px; line-height: 1.5; }
+  .edit-banner.show { display: flex; }
+  .cancel-btn { display: none; margin-top: 12px; background: #F1F5F9; color: var(--navy); border: 1px solid var(--border); padding: 16px; border-radius: 14px; font-weight: 700; width: 100%; cursor: pointer; font-size: 15px; transition: all 0.3s ease; font-family: inherit; }
+  .cancel-btn.show { display: block; }
+  .cancel-btn:hover { background: #E2E8F0; }
+  .slug-warning { display: none; color: #B45309; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; margin-top: 8px; }
+  .slug-warning.show { display: block; }
+  .manage-search { width: 100%; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; font-size: 15px; outline: none; background: #F8FAFC; font-family: inherit; color: var(--navy); margin-bottom: 10px; transition: all 0.3s ease; }
+  .manage-search:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+  @media(max-width: 768px) {
+    .admin-container { padding: 30px 20px; margin: 30px 15px; border-radius: 20px; }
+    .manage-list li { flex-direction: column; align-items: flex-start; }
+    .post-actions { width: 100%; }
+    .post-actions .edit-btn, .post-actions .del-btn, .post-actions .view-btn { flex: 1; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -48,23 +72,29 @@
   <button id="logoutBtn" class="logout-btn">Logout</button>
 </nav>
 
-<!-- CREATE POST SECTION -->
-<div class="admin-container">
+<!-- CREATE / EDIT POST SECTION -->
+<div class="admin-container" id="formContainer">
   <div class="admin-header">
-    <h2>📝 Publish New Update</h2>
+    <h2 id="formHeading">📝 Publish New Update</h2>
   </div>
-  
+
+  <!-- Edit mode banner (only visible while editing an existing post) -->
+  <div class="edit-banner" id="editBanner" role="status">
+    <span>✏️</span>
+    <span id="editBannerText"></span>
+  </div>
+
   <form id="adminForm">
     <div class="form-group">
       <label for="postTitle">Post Title (Headline)</label>
       <input type="text" id="postTitle" placeholder="e.g. Rajasthan Police Constable Recruitment" required>
     </div>
 
-    <!-- 🔥 NAYA SLUG WALA BOX YAHAN ADD KIYA GAYA HAI -->
     <div class="form-group">
       <label for="postSlug">URL Slug (Custom Link)</label>
       <input type="text" id="postSlug" placeholder="e.g. rajasthan-police-constable" required>
-      <small style="color: var(--muted); font-size: 13px; display: block; margin-top: 8px; font-weight: 500;">निर्देश: यह आपकी पोस्ट का लिंक बनेगा। टाइटल लिखते ही यह अपने आप भर जाएगा, लेकिन आप इसे अपनी मर्जी से बदल भी सकते हैं।</small>
+      <small id="slugHelp" style="color: var(--muted); font-size: 13px; display: block; margin-top: 8px; font-weight: 500;">निर्देश: यह आपकी पोस्ट का लिंक बनेगा। टाइटल लिखते ही यह अपने आप भर जाएगा, लेकिन आप इसे अपनी मर्जी से बदल भी सकते हैं।</small>
+      <div class="slug-warning" id="slugWarning">⚠️ स्लग बदलने पर पोस्ट का पुराना लिंक (Google / WhatsApp में शेयर किया हुआ) काम करना बंद कर देगा। सिर्फ ज़रूरत हो तभी बदलें।</div>
     </div>
 
     <div class="form-group">
@@ -106,6 +136,7 @@
     </div>
 
     <button type="submit" class="btn" id="submitBtn">Publish Post</button>
+    <button type="button" class="cancel-btn" id="cancelEditBtn">✖ Cancel Editing</button>
     <div id="statusMessage"></div>
   </form>
 </div>
@@ -113,8 +144,9 @@
 <!-- MANAGE POSTS SECTION -->
 <div class="admin-container" style="margin-top: 30px;">
   <div class="admin-header">
-    <h2>🗑️ Manage Existing Posts</h2>
+    <h2>🗂️ Manage Existing Posts</h2>
   </div>
+  <input type="text" id="manageSearch" class="manage-search" placeholder="🔍 Search posts by title..." autocomplete="off">
   <ul id="managePostsList" class="manage-list">
     <li>Loading posts...</li>
   </ul>
@@ -125,111 +157,292 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_5k4N3lBwJ8QOS7sv1y11IA_uaqWCdt1';
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  // ---------- Shared state ----------
+  let allPosts = [];          // list shown in "Manage Existing Posts"
+  let editingId = null;       // null = create mode, otherwise id of the post being edited
+  let originalSlug = '';      // slug of the post when edit started (to warn on change)
+  let formDirty = false;      // true when the form has unsaved changes
+
+  const el = id => document.getElementById(id);
+  const form = el('adminForm');
+
+  function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function cleanSlug(value) {
+      return String(value || '').trim().toLowerCase().replace(/\s+/g, '-');
+  }
+
+  // ---------- Auth ----------
   async function checkAuth() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) { window.location.replace('login.html'); } else { fetchManagePosts(); }
   }
   checkAuth();
 
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
+  el('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
       window.location.replace('login.html');
   });
 
+  // ---------- Manage posts list ----------
+  function categoryLabel(category) {
+      if (category === 'answer-keys') return 'OTHERS';
+      if (category === 'syllabus') return 'SARKARI YOJANA';
+      return category ? category.replace('-', ' ').toUpperCase() : 'UNKNOWN';
+  }
+
+  function postUrl(post) {
+      // Same URL rule as the public site (script.js -> detailUrl)
+      return post.slug ? `/post/${encodeURIComponent(post.slug)}` : `job-details.html?id=${encodeURIComponent(post.id)}`;
+  }
+
+  function renderPostList() {
+      const list = el('managePostsList');
+      const term = el('manageSearch').value.trim().toLowerCase();
+      const posts = term ? allPosts.filter(p => (p.title || '').toLowerCase().includes(term)) : allPosts;
+
+      if (allPosts.length === 0) {
+          list.innerHTML = `<li style="font-weight: 500; color: var(--muted);">No posts found. Publish one above!</li>`;
+          return;
+      }
+      if (posts.length === 0) {
+          list.innerHTML = `<li style="font-weight: 500; color: var(--muted);">No posts match your search.</li>`;
+          return;
+      }
+
+      list.innerHTML = posts.map(post => {
+          const date = new Date(post.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+          const editingClass = String(post.id) === String(editingId) ? ' class="is-editing"' : '';
+          return `
+              <li data-id="${escapeHtml(post.id)}"${editingClass}>
+                  <div class="post-info">
+                      <span class="post-title">${escapeHtml(post.title)}</span>
+                      <span class="post-meta">📂 ${escapeHtml(categoryLabel(post.category))} &nbsp; • &nbsp; 🗓️ ${escapeHtml(date)}</span>
+                  </div>
+                  <div class="post-actions">
+                      <a class="view-btn" href="${escapeHtml(postUrl(post))}" target="_blank" rel="noopener">View</a>
+                      <button type="button" class="edit-btn" data-action="edit" data-id="${escapeHtml(post.id)}">✏️ Edit</button>
+                      <button type="button" class="del-btn" data-action="delete" data-id="${escapeHtml(post.id)}">Delete</button>
+                  </div>
+              </li>
+          `;
+      }).join('');
+  }
+
   async function fetchManagePosts() {
-      const list = document.getElementById('managePostsList');
+      const list = el('managePostsList');
       list.innerHTML = '<li>Loading posts...</li>';
 
       const { data, error } = await supabaseClient
           .from('jobs')
-          .select('id, title, category, created_at')
+          .select('id, title, slug, category, created_at')
           .order('created_at', { ascending: false });
 
       if (error) {
-          list.innerHTML = `<li style="color: #E11D48; font-weight: 600;">Error loading posts: ${error.message}</li>`;
+          list.innerHTML = `<li style="color: #E11D48; font-weight: 600;">Error loading posts: ${escapeHtml(error.message)}</li>`;
           return;
       }
-      if (data.length === 0) {
-          list.innerHTML = `<li style="font-weight: 500; color: var(--muted);">No posts found. Publish one above!</li>`;
-          return;
-      }
+      allPosts = data || [];
+      renderPostList();
+  }
 
-      list.innerHTML = '';
-      data.forEach(post => {
-          const date = new Date(post.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
-          
-          let cleanCategory = post.category ? post.category.replace('-', ' ').toUpperCase() : 'UNKNOWN';
-          if(post.category === 'answer-keys') cleanCategory = 'OTHERS';
-          if(post.category === 'syllabus') cleanCategory = 'SARKARI YOJANA';
-          
-          list.innerHTML += `
-              <li>
-                  <div class="post-info">
-                      <span class="post-title">${post.title}</span>
-                      <span class="post-meta">📂 ${cleanCategory} &nbsp; • &nbsp; 🗓️ ${date}</span>
-                  </div>
-                  <button class="del-btn" onclick="deletePost(${post.id})">Delete Post</button>
-              </li>
-          `;
+  el('manageSearch').addEventListener('input', renderPostList);
+
+  // One click handler for all Edit / Delete buttons in the list
+  el('managePostsList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit') startEdit(id, btn);
+      if (btn.dataset.action === 'delete') deletePost(id);
+  });
+
+  async function deletePost(id) {
+      if (!confirm("Are you sure you want to delete this post? This cannot be undone.")) { return; }
+      const { error } = await supabaseClient.from('jobs').delete().eq('id', id);
+      if (error) { alert("Error deleting post: " + error.message); return; }
+      if (String(id) === String(editingId)) exitEditMode();   // deleted the post that was open in the form
+      fetchManagePosts();
+  }
+  window.deletePost = deletePost;   // kept for backward compatibility
+
+  // ---------- Edit mode ----------
+  function setSelectValue(select, value) {
+      const v = value == null ? '' : String(value);
+      if (v && ![...select.options].some(o => o.value === v)) {
+          // Old post with a value that is not in the dropdown: keep it so saving does not silently change it
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = `${v} (current)`;
+          opt.dataset.temp = '1';
+          select.append(opt);
+      }
+      if (v) select.value = v;
+  }
+
+  function removeTempOptions() {
+      document.querySelectorAll('#postCategory option[data-temp], #postState option[data-temp]').forEach(o => o.remove());
+  }
+
+  function updateSlugWarning() {
+      const changed = editingId !== null && originalSlug !== '' && cleanSlug(el('postSlug').value) !== originalSlug;
+      el('slugWarning').classList.toggle('show', changed);
+  }
+
+  function markEditingRow() {
+      el('managePostsList').querySelectorAll('li[data-id]').forEach(li => {
+          li.classList.toggle('is-editing', editingId !== null && li.dataset.id === String(editingId));
       });
   }
 
-  window.deletePost = async function(id) {
-      if (!confirm("Are you sure you want to delete this post? This cannot be undone.")) { return; }
-      const { error } = await supabaseClient.from('jobs').delete().eq('id', id);
-      if (error) { alert("Error deleting post: " + error.message); } else { fetchManagePosts(); }
-  };
+  async function startEdit(id, btn) {
+      if (formDirty && !confirm('You have unsaved changes in the form. Discard them and open this post?')) return;
 
-  // 🔥 NAYA JAVASCRIPT: Auto-generate Slug from Title
-  document.getElementById('postTitle').addEventListener('input', function() {
-      let slug = this.value.trim().toLowerCase()
-          // Yeh filter English, Hindi (Unicode), numbers, aur spaces ko allow karta hai. Baki sab hٹا deta hai.
-          .replace(/[^a-z0-9\u0900-\u097F\s-]/g, '') 
-          .replace(/\s+/g, '-') // Spaces ko dash (-) mein badalta hai
-          .replace(/-+/g, '-'); // Ek se zyada dash ko single dash kar deta hai
-      
-      document.getElementById('postSlug').value = slug;
+      if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+      const { data: post, error } = await supabaseClient.from('jobs').select('*').eq('id', id).maybeSingle();
+      if (btn) { btn.disabled = false; btn.textContent = '✏️ Edit'; }
+
+      if (error) { alert('Error loading post: ' + error.message); return; }
+      if (!post) { alert('This post no longer exists. Refreshing the list.'); fetchManagePosts(); return; }
+
+      removeTempOptions();
+      editingId = post.id;
+      originalSlug = post.slug || '';
+
+      el('postTitle').value = post.title || '';
+      el('postSlug').value = post.slug || '';
+      setSelectValue(el('postCategory'), post.category);
+      setSelectValue(el('postState'), post.state);
+      el('postTags').value = Array.isArray(post.tags) ? post.tags.join(', ') : (post.tags || '');
+      el('isNew').checked = !!post.is_new;
+      el('postContent').value = post.content_html || '';
+
+      // UI → edit mode
+      el('formHeading').textContent = '✏️ Edit Post';
+      el('editBannerText').textContent = `You are editing: "${post.title || 'Untitled'}" (ID ${post.id}). Changes go live as soon as you click Update.`;
+      el('editBanner').classList.add('show');
+      el('submitBtn').textContent = 'Update Post';
+      el('cancelEditBtn').classList.add('show');
+      el('postSlug').required = false;   // very old posts may have no slug
+      el('slugHelp').textContent = post.slug
+          ? 'ध्यान दें: एडिट करते समय टाइटल बदलने पर स्लग अपने आप नहीं बदलेगा, ताकि पोस्ट का लिंक न टूटे।'
+          : 'इस पोस्ट में स्लग नहीं है। खाली छोड़ने पर पुराना ID वाला लिंक चलता रहेगा, या नया स्लग लिख सकते हैं।';
+      el('statusMessage').innerText = '';
+      formDirty = false;
+      updateSlugWarning();
+      markEditingRow();
+      el('formContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function exitEditMode() {
+      editingId = null;
+      originalSlug = '';
+      form.reset();
+      removeTempOptions();
+      el('formHeading').textContent = '📝 Publish New Update';
+      el('editBanner').classList.remove('show');
+      el('submitBtn').textContent = 'Publish Post';
+      el('cancelEditBtn').classList.remove('show');
+      el('postSlug').required = true;
+      el('slugHelp').textContent = 'निर्देश: यह आपकी पोस्ट का लिंक बनेगा। टाइटल लिखते ही यह अपने आप भर जाएगा, लेकिन आप इसे अपनी मर्जी से बदल भी सकते हैं।';
+      el('slugWarning').classList.remove('show');
+      formDirty = false;
+      markEditingRow();
+  }
+
+  el('cancelEditBtn').addEventListener('click', () => {
+      if (formDirty && !confirm('Discard your unsaved changes?')) return;
+      exitEditMode();
+      el('statusMessage').innerText = '';
   });
 
-  document.getElementById('adminForm').addEventListener('submit', async function(e) {
-    e.preventDefault(); 
-    
-    const submitBtn = document.getElementById('submitBtn');
-    const status = document.getElementById('statusMessage');
-    
-    submitBtn.disabled = true;
-    submitBtn.innerText = "Publishing...";
-    status.innerText = "";
-    
-    // Yahan slug ko database bhejte waqt bhi safely clean kar liya gaya hai
-    const finalSlug = document.getElementById('postSlug').value.trim().toLowerCase().replace(/\s+/g, '-');
+  // Track unsaved changes
+  form.addEventListener('input', () => { formDirty = true; });
+  form.addEventListener('change', () => { formDirty = true; });
+  el('postSlug').addEventListener('input', updateSlugWarning);
+
+  // ---------- Auto-generate Slug from Title (create mode only) ----------
+  el('postTitle').addEventListener('input', function() {
+      if (editingId !== null) return;   // never rewrite the slug of an existing post automatically
+      let slug = this.value.trim().toLowerCase()
+          // English, Hindi (Unicode), numbers and spaces are allowed. Everything else is removed.
+          .replace(/[^a-z0-9ऀ-ॿ\s-]/g, '')
+          .replace(/\s+/g, '-')   // spaces → dash
+          .replace(/-+/g, '-');   // multiple dashes → single dash
+
+      el('postSlug').value = slug;
+  });
+
+  // ---------- Submit: Publish (insert) or Update ----------
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const submitBtn = el('submitBtn');
+    const status = el('statusMessage');
+    const isEdit = editingId !== null;
+
+    const finalSlug = cleanSlug(el('postSlug').value);
 
     const postData = {
-      title: document.getElementById('postTitle').value.trim(),
-      slug: finalSlug, // 🔥 SLUG DATABASE MEIN YAHAN SE JAYEGA
-      category: document.getElementById('postCategory').value,
-      state: document.getElementById('postState').value,
-      tags: document.getElementById('postTags').value.trim(), 
-      is_new: document.getElementById('isNew').checked,
-      content_html: document.getElementById('postContent').value.trim()
+      title: el('postTitle').value.trim(),
+      slug: isEdit ? (finalSlug || null) : finalSlug,   // empty slug on an old post stays NULL
+      category: el('postCategory').value,
+      state: el('postState').value,
+      tags: el('postTags').value.trim(),
+      is_new: el('isNew').checked,
+      content_html: el('postContent').value.trim()
     };
-    
-    try {
-        const { data, error } = await supabaseClient.from('jobs').insert([postData]);
-        if (error) throw error;
 
-        status.style.color = "#059669";
-        status.innerText = "✅ Post successfully saved to database!";
-        this.reset(); 
+    if (isEdit && originalSlug && finalSlug !== originalSlug &&
+        !confirm(`You are changing the URL slug.\n\nOld: ${originalSlug}\nNew: ${finalSlug || '(empty)'}\n\nThe old link will stop working. Continue?`)) {
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = isEdit ? "Updating..." : "Publishing...";
+    status.innerText = "";
+
+    try {
+        if (isEdit) {
+            // Make sure no OTHER post already uses this slug
+            if (postData.slug) {
+                const { data: clash, error: clashError } = await supabaseClient
+                    .from('jobs').select('id').eq('slug', postData.slug).neq('id', editingId).limit(1);
+                if (clashError) throw clashError;
+                if (clash && clash.length) throw new Error('Another post already uses this slug. Please choose a different one.');
+            }
+
+            // .select() makes Supabase return the updated rows, so a policy-blocked update can be detected
+            const { data: updated, error } = await supabaseClient
+                .from('jobs').update(postData).eq('id', editingId).select('id');
+            if (error) throw error;
+            if (!updated || updated.length === 0) {
+                throw new Error('Update was blocked by database permissions. Run the SQL (edit-posts.sql) in Supabase SQL Editor, then try again.');
+            }
+
+            exitEditMode();
+            status.style.color = "#059669";
+            status.innerText = "✅ Post updated successfully!";
+        } else {
+            const { data, error } = await supabaseClient.from('jobs').insert([postData]);
+            if (error) throw error;
+
+            status.style.color = "#059669";
+            status.innerText = "✅ Post successfully saved to database!";
+            this.reset();
+            formDirty = false;
+        }
         fetchManagePosts();
-        
+
     } catch (error) {
         console.error("Error saving post:", error);
         status.style.color = "#E11D48";
         status.innerText = "❌ Error: " + error.message;
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerText = "Publish Post";
+        submitBtn.innerText = editingId !== null ? "Update Post" : "Publish Post";
         setTimeout(() => { if(status.style.color === "rgb(5, 150, 105)") status.innerText = ""; }, 4000);
     }
   });

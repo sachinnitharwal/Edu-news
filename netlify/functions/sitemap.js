@@ -1,25 +1,28 @@
 exports.handler = async function(event, context) {
     // FIX 1: URL mein 'slug' add kiya gaya hai taaki naye URLs fetch ho sakein
-    const SUPABASE_URL = 'https://coeemddusgoafawggwsl.supabase.co/rest/v1/jobs?select=id,slug,created_at';
+    // updated_at (edit feature) ke liye pehle try karte hain; column na ho to purana query chalega
+    const SUPABASE_BASE = 'https://coeemddusgoafawggwsl.supabase.co/rest/v1/jobs?select=';
     const SUPABASE_KEY = 'sb_publishable_5k4N3lBwJ8QOS7sv1y11IA_uaqWCdt1';
+    const authHeaders = {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+    };
 
     try {
-        const response = await fetch(SUPABASE_URL, {
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`
-            }
-        });
-        
+        let response = await fetch(SUPABASE_BASE + 'id,slug,created_at,updated_at', { headers: authHeaders });
+        if (!response.ok) {
+            response = await fetch(SUPABASE_BASE + 'id,slug,created_at', { headers: authHeaders });
+        }
+
         if (!response.ok) {
             throw new Error("Database fetch error");
         }
-        
+
         const jobs = await response.json();
 
         // FIX 2: Slug hai toh clean URL, warna purana ID wala URL (Naye Domain ke sath)
         let urls = jobs.map(job => {
-            const date = new Date(job.created_at).toISOString().split('T')[0];
+            const date = new Date(job.updated_at || job.created_at).toISOString().split('T')[0];
             const postUrl = job.slug 
                 ? `https://edunaukri.in/post/${job.slug}` 
                 : `https://edunaukri.in/job-details.html?id=${job.id}`;
