@@ -508,7 +508,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
   function getDetailUrl(item) {
     const detailsPath = basePath + "/job-details.html";
     return item.slug
-      ? detailsPath + "?slug=" + encodeURIComponent(item.slug)
+      ? basePath + "/post/" + encodeURIComponent(item.slug)
       : detailsPath + "?id=" + encodeURIComponent(item.id);
   }
 
@@ -643,6 +643,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
     if (record.updated_at && !Number.isNaN(new Date(record.updated_at).getTime())) {
       structuredData.dateModified = new Date(record.updated_at).toISOString();
     }
+    document.getElementById("ssr-ld")?.remove();
     const schema = document.createElement("script");
     schema.type = "application/ld+json";
     schema.textContent = JSON.stringify(structuredData);
