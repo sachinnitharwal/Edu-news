@@ -24,7 +24,7 @@ exports.handler = async function(event, context) {
         let urls = jobs.map(job => {
             const date = new Date(job.updated_at || job.created_at).toISOString().split('T')[0];
             const postUrl = job.slug 
-                ? `https://edunaukri.in/post/${job.slug}` 
+                ? `https://edunaukri.in/post/${encodeURIComponent(job.slug)}` 
                 : `https://edunaukri.in/job-details.html?id=${job.id}`;
             
             return `
@@ -43,11 +43,16 @@ exports.handler = async function(event, context) {
             <url><loc>https://edunaukri.in/latest-jobs.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
             <url><loc>https://edunaukri.in/admit-cards.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
             <url><loc>https://edunaukri.in/results.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
-            <url><loc>https://edunaukri.in/others.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+            <url><loc>https://edunaukri.in/answer-keys.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
             <url><loc>https://edunaukri.in/admission.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
             <url><loc>https://edunaukri.in/sarkari-yojana.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
             <url><loc>https://edunaukri.in/about.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
             <url><loc>https://edunaukri.in/contact.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+            <url><loc>https://edunaukri.in/privacy.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+            <url><loc>https://edunaukri.in/disclaimer.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+            <url><loc>https://edunaukri.in/tool.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+            <url><loc>https://edunaukri.in/youtube-thumbnail-downloader-1.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+            <url><loc>https://edunaukri.in/voter_cards_tool.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
             ${urls}
         </urlset>`;
 
