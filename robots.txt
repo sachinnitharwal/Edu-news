@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /login.html
 
-Sitemap: https://edu-nuakri.netlify.app/sitemap.xml
+Sitemap: https://edunaukri.in/sitemap.xml
