@@ -34,16 +34,17 @@
   <meta name="description" content="Read the complete details of this job, exam or government notice on EduNaukri.">
   <meta name="theme-color" content="#102d50">
   <title>Notice details — EduNaukri</title>
-  <link rel="canonical" id="canonicalUrl" href="https://edu-nuakri.netlify.app/job-details.html">
+  <link rel="canonical" id="canonicalUrl">
   <meta property="og:type" content="article">
-  <meta property="og:url" id="ogUrl" content="https://edu-nuakri.netlify.app/job-details.html">
+  <meta property="og:url" id="ogUrl" content="">
+  <meta property="og:site_name" content="EduNaukri">
   <meta property="og:title" id="ogTitle" content="Notice details — EduNaukri">
   <meta property="og:description" content="Read the complete details of this job, exam or government notice on EduNaukri.">
-  <meta property="og:image" content="https://ik.imagekit.io/xvdef/IMG_20260913_073510.png">
+  <meta property="og:image" content="https://edunaukri.in/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" id="twTitle" content="Notice details — EduNaukri">
   <meta name="twitter:description" content="Read the complete details of this job, exam or government notice on EduNaukri.">
-  <meta name="twitter:image" content="https://ik.imagekit.io/xvdef/IMG_20260913_073510.png">
+  <meta name="twitter:image" content="https://edunaukri.in/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -284,6 +285,10 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
 <body>
   <div class="topline">
@@ -580,6 +585,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
   }
 
   function showError(kind, message) {
+    if (kind === "not-found" && !document.querySelector('meta[name="robots"]')) {
+      const robots = document.createElement("meta");
+      robots.name = "robots";
+      robots.content = "noindex";
+      document.head.append(robots);
+    }
     setLoading(false);
     dom.post.hidden = true;
     dom.error.hidden = false;
@@ -600,7 +611,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
 
   function updateMetadata(record) {
     const pageTitle = `${record.title || "Notice details"} — EduNaukri`;
-    const currentUrl = window.location.href;
+    const currentUrl = record.slug
+      ? "https://edunaukri.in/post/" + encodeURIComponent(record.slug)
+      : "https://edunaukri.in/job-details.html?id=" + encodeURIComponent(record.id);
+    const plainText = (new DOMParser().parseFromString(String(record.content_html || "").replace(/</g, " <"), "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
+    const summary = plainText ? (plainText.length > 155 ? plainText.slice(0, 152).trim() + "..." : plainText) : pageTitle;
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(tag => { tag.content = summary; });
     document.title = pageTitle;
     document.getElementById("canonicalUrl").href = currentUrl;
     document.getElementById("ogUrl").content = currentUrl;
@@ -612,12 +628,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid rgba(233, 168, 50, .8
       "@type": "Article",
       mainEntityOfPage: { "@type": "WebPage", "@id": currentUrl },
       headline: String(record.title || "EduNaukri notice"),
-      image: "https://ik.imagekit.io/xvdef/IMG_20260913_073510.png",
+      description: summary,
+      image: "https://edunaukri.in/og-image.png",
       author: { "@type": "Person", name: "Deepak Livariya" },
       publisher: {
         "@type": "Organization",
         name: "EduNaukri",
-        logo: { "@type": "ImageObject", url: "https://ik.imagekit.io/xvdef/IMG_20260913_073510.png" }
+        logo: { "@type": "ImageObject", url: "https://edunaukri.in/logo-512.png" }
       }
     };
     if (record.created_at && !Number.isNaN(new Date(record.created_at).getTime())) {

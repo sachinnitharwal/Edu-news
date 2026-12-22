@@ -2,11 +2,33 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>मतदाता पर्ची निर्माता</title>
 <style>
 :root{--blue:#075985;--line:#555;--muted:#f1f5f9}*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#172033;font-family:Arial,"Noto Sans Devanagari",sans-serif;font-size:16px;line-height:1.55}.wrap{max-width:1000px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid #d6dde6;border-radius:12px;padding:15px;margin:12px 0}.panel h2{font-size:20px;margin:0 0 10px}.note{font-size:14px;color:#475569}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}label{display:block;font-weight:700;font-size:14px;margin:8px 0 4px}input,textarea,select{width:100%;padding:10px;border:1px solid #9ca3af;border-radius:7px;font:inherit;background:#fff}textarea{min-height:115px}button{border:0;border-radius:8px;padding:11px 14px;background:#075985;color:#fff;font-weight:700;font-size:15px;margin:5px 5px 5px 0}button.secondary{background:#475569}button.green{background:#166534}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.status{padding:8px;background:#eff6ff;border-radius:7px;font-size:14px;white-space:pre-wrap}.hidden{display:none}.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.card{border:1.5px solid #333;background:white;color:#111;break-inside:avoid;overflow:hidden}.card.simple .head{background:#ddd;text-align:center;font-weight:bold;padding:7px;border-bottom:1px solid #444}.card .subhead{text-align:center;font-weight:bold;background:#f2f2f2;padding:4px;border-bottom:1px solid #555}.fields{display:grid;grid-template-columns:1fr 1fr;font-size:13px}.field{padding:4px;border-bottom:1px solid #777;overflow-wrap:anywhere}.field.full{grid-column:1/-1}.field b{font-weight:700}.banner{background:linear-gradient(90deg,#fff7cc,#d9f0ff,#fff7cc);border-bottom:2px solid #075985;text-align:center;padding:8px 5px;color:#075985;font-weight:bold}.banner .big{font-size:22px;color:#b91c1c;line-height:1.2}.banner .small{font-size:11px}.card.color .subhead{background:#fff;border-bottom:1px dashed #555}.booth{padding:6px;font-weight:bold;font-size:12px;border-top:1px dashed #555}.card.color .fields{font-size:12px}.tiny{font-size:12px;color:#64748b}table{width:100%;border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:6px;font-size:13px;text-align:left}#cards{margin-top:14px}.preview-title{font-size:17px;font-weight:bold;margin:12px 0}
 @media print{body{background:#fff}.noprint{display:none!important}.wrap{max-width:none;padding:0}.panel{display:none!important}#cards{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5mm}.card{break-inside:avoid;margin:0;font-size:11px}.card .fields{font-size:10px}.card.color .fields{font-size:10px}.card .field{padding:3px}.banner .big{font-size:15px}.banner{padding:4px}.booth{font-size:9px;padding:3px}@page{size:A4 portrait;margin:8mm}}
 </style>
+  <!-- SEO -->
+  <title>मतदाता पर्ची निर्माता - Voter Slip Maker | EduNaukri</title>
+  <meta name="description" content="PDF, CSV या Excel डेटा से मतदाता पर्ची बनाने का ऑनलाइन टूल।">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://edunaukri.in/voter_cards_tool.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EduNaukri">
+  <meta property="og:locale" content="hi_IN">
+  <meta property="og:title" content="मतदाता पर्ची निर्माता - Voter Slip Maker | EduNaukri">
+  <meta property="og:description" content="PDF, CSV या Excel डेटा से मतदाता पर्ची बनाने का ऑनलाइन टूल।">
+  <meta property="og:url" content="https://edunaukri.in/voter_cards_tool.html">
+  <meta property="og:image" content="https://edunaukri.in/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="मतदाता पर्ची निर्माता - Voter Slip Maker | EduNaukri">
+  <meta name="twitter:description" content="PDF, CSV या Excel डेटा से मतदाता पर्ची बनाने का ऑनलाइन टूल।">
+  <meta name="twitter:image" content="https://edunaukri.in/og-image.png">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://edunaukri.in/"}, {"@type": "ListItem", "position": 2, "name": "Voter Slip Maker", "item": "https://edunaukri.in/voter_cards_tool.html"}]}</script>
 </head>
 <body><div class="wrap">
 <div class="panel noprint"><h1 style="font-size:25px;margin:0 0 5px">मतदाता पर्ची निर्माता</h1><div class="note">PDF से टेक्स्ट निकालें या CSV/Excel से डेटा लाएँ, फिर सादा और रंगीन दोनों डिज़ाइन का प्रिंट/PDF बनाएँ। यह टूल आपके ब्राउज़र में चलता है।</div></div>
